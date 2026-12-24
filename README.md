@@ -1,147 +1,79 @@
-# 💸 FinAdvise – AI-Powered Personal Finance Assistant
+# 💸 FinAdvise
 
-FinAdvise is a **LangGraph-based AI agent system** designed to help users manage personal finance through intelligent conversations.
+[![tests](https://github.com/Ifthiyaz/FinAdviser-ai-agents/actions/workflows/tests.yml/badge.svg)](https://github.com/Ifthiyaz/FinAdviser-ai-agents/actions/workflows/tests.yml)
 
----
+A small, readable **LangGraph** project: a personal finance chat assistant that logs spending, checks stock prices, answers money questions, and pauses for your confirmation before high-risk topics.
 
-## 🚀 Features
+![FinAdvise showing a budget table and spending by category](docs/screenshot.jpg)
 
-- 🧠 Intent detection (profile, stock, budget, advice)  
-- 💾 Memory management (short-term & long-term)  
-- 📈 Real-time stock data via Alpha Vantage API  
-- 🤖 Personalized financial advice using LLM  
-- ⚠️ Human-in-the-Loop (HITL) for high-risk queries  
-- 💬 Interactive chat UI using Streamlit  
+*Screenshot taken with sample data and a scripted model.*
 
----
+## What it shows
 
-## 🧠 Architecture
+- **Structured routing:** one LLM call returns a typed intent plus the ticker, amount or profile facts.
+- **Code does the maths:** expenses and budgets are calculated in Python, so the LLM can't invent totals.
+- **Human in the loop:** risky questions stop at a LangGraph `interrupt()` until you choose Continue or Stop.
+- **Memory:** a checkpointer keeps your profile, expenses and recent chat for the session.
+- **Tested without API keys:** the graph and the Streamlit UI run against a scripted model.
 
-Built using **LangGraph**, enabling:
-
-- State-based workflows  
-- Multi-node AI pipelines  
-- Conditional execution  
-- Modular agent design  
-
----
-
-## 🛠 Tech Stack
-
-- Python  
-- LangGraph  
-- LangChain  
-- Groq (LLaMA 3 Model)  
-- Streamlit  
-- Alpha Vantage API  
-- python-dotenv  
-
----
-
-## 📂 Project Structure
-
-```bash
-finadvise/
-├── app.py
-├── requirements.txt
-├── .env
-├── README.md
+```mermaid
+flowchart LR
+    A[Message] --> R[Router LLM]
+    R --> P[Profile]
+    R --> S[Stock price]
+    R --> E[Log expense]
+    R --> B[Budget]
+    R --> F[Help]
+    R --> D[Advice LLM]
+    R -->|high risk| C{You confirm?}
+    C -->|Continue| D
+    C -->|Stop| X[Stopped]
 ```
 
----
+## Run it
 
-## ⚙️ Setup Instructions
+You need Python 3.10+ and a [Groq API key](https://console.groq.com/keys). Stock prices also need an [Alpha Vantage key](https://www.alphavantage.co/support/#api-key).
 
-### 1. Clone Repository
 ```bash
 git clone https://github.com/Ifthiyaz/FinAdviser-ai-agents
 cd FinAdviser-ai-agents
-```
-
-### 2. Create Virtual Environment
-```bash
-python -m venv env
-env\Scripts\activate   # Windows
-# source env/bin/activate  # macOS/Linux
-```
-
-### 3. Install Dependencies
-```bash
+python -m venv .venv
+.venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
-```
-
-### 4. Add API Keys (.env)
-```env
-Add Keys
-```
-
-### 5. Run Application
-```bash
+copy .env.example .env          # macOS/Linux: cp .env.example .env
 streamlit run app.py
 ```
 
----
+Add your keys to `.env` before the last step. Never commit that file.
 
-## 💬 Example Queries
+## Try asking
 
-- “What is AAPL stock price?”  
-- “Add $50 for groceries”  
-- “Show my budget”  
-- “How should I save money?”  
+- `I earn 4000 a month and I'm saving for a house`
+- `Add $50 for groceries`
+- `Show my budget`
+- `What is Apple's stock price?`
+- `Should I put all my savings in one stock?`
 
----
+## Code map
 
-## ⚠️ Notes
+| File | Purpose |
+|---|---|
+| `finadvise/graph.py` | LangGraph workflow, routing, memory and confirmation |
+| `finadvise/ledger.py` | Expense and budget calculations |
+| `finadvise/market.py` | Alpha Vantage prices and error handling |
+| `app.py` | Streamlit interface |
+| `tests/` | Run with `pip install pytest` then `pytest` |
 
-- Alpha Vantage free tier: 5 requests/minute  
-- HITL triggers for sensitive financial decisions  
-- Designed for educational/demo purposes  
+## Limits
 
----
+- Data lasts for the browser session only; nothing is saved to disk.
+- Your messages are sent to Groq to generate answers.
+- Amounts have no currency conversion.
+- For education only. This is not financial advice.
 
-## 📈 Future Improvements
+## More
 
-- Multi-agent system (Planner + Executor)  
-- Portfolio optimization  
-- Integration with financial APIs  
+- [How I built it (Medium)](https://medium.com/@Ifthiyaz_Ahamed/building-finadvise-an-ai-powered-personal-finance-assistant-using-langgraph-llms-3bacc92b379c)
+- [LinkedIn](https://www.linkedin.com/in/ifthiyazahamed) · [Website](https://ifthiyaz.com)
 
----
-
-## 📖 Full Project Article
-
-👉 Read the detailed Medium blog:  
-https://medium.com/@Ifthiyaz_Ahamed/building-finadvise-an-ai-powered-personal-finance-assistant-using-langgraph-llms-3bacc92b379c
-
----
-
-## 🔗 Project Links
-
-- 💻 Source Code: https://github.com/Ifthiyaz/FinAdviser-ai-agents  
-- 📝 Medium Blog: https://medium.com/@Ifthiyaz_Ahamed/building-finadvise-an-ai-powered-personal-finance-assistant-using-langgraph-llms-3bacc92b379c  
-- 🎥 LinkedIn: https://www.linkedin.com/in/ifthiyazahamed  
-
----
-
-## 🤝 Connect With Me
-
-🔹 LinkedIn  
-https://www.linkedin.com/in/ifthiyazahamed  
-
-🔹 GitHub  
-https://github.com/ifthiyaz  
-
-🔹 Medium  
-https://medium.com/@ifthiyaz  
-
-🔹 Personal Website  
-https://ifthiyaz.com  
-
----
-
-## ⭐ Support
-
-If you found this project useful:
-
-- ⭐ Star the repo  
-- 🔁 Share on LinkedIn  
-- 🤝 Connect for collaboration  
+If this helped you learn LangGraph, a ⭐ helps others find it.
